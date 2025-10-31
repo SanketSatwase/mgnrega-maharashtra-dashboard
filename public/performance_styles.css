@@ -1,0 +1,244 @@
+/* Base Styles */
+body {
+    background-color: #0f172a; 
+    color: #e5e7eb; 
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+}
+
+.page-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* Header and Utility Styles */
+.report-header {
+    text-align: center;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #334155; 
+}
+
+.back-link {
+    display: inline-block;
+    color: #94a3b8; 
+    text-decoration: none;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.header-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #a5f3fc; 
+    margin-bottom: 0.5rem;
+}
+
+.header-subtitle {
+    font-size: 1.1rem;
+    color: #94a3b8;
+}
+
+.year-highlight {
+    font-weight: 700;
+    color: #4ade80; 
+}
+
+.error-message {
+    background-color: #ef444420; 
+    border-left: 4px solid #ef4444; 
+    padding: 1rem;
+    margin-top: 2rem;
+    border-radius: 4px;
+}
+
+.report-footer {
+    text-align: center;
+    padding-top: 2rem;
+    margin-top: 2rem;
+    border-top: 1px solid #334155;
+    font-size: 0.85rem;
+    color: #64748b; 
+}
+
+/* Comparison Banner */
+.comparison-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #164e63; 
+    color: #e0f2f1; 
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    margin: 2rem 0;
+    font-size: 0.95rem;
+}
+
+.comparison-banner-warning {
+    background-color: #78350f; 
+}
+
+.banner-icon {
+    font-size: 1.5rem;
+    margin: 0 1rem;
+}
+
+
+/* Metric Grid and Card Styles */
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.metric-card {
+    background-color: #1e293b; 
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 1px solid #334155; 
+}
+
+.metric-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+}
+
+.label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #94a3b8; 
+    margin-bottom: 0.5rem;
+}
+
+.value {
+    font-size: 2.25rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.unit {
+    font-size: 1rem;
+    font-weight: 400;
+    margin-left: 0.25rem;
+    color: #64748b; 
+}
+
+.description {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-top: 0.75rem;
+}
+
+/* Status Badges */
+.comparison-badge {
+    margin-top: 1rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.comparison-detail {
+    font-weight: 400;
+    font-size: 0.7rem;
+    opacity: 0.8;
+}
+
+.badge-good {
+    background-color: #22c55e30; 
+    color: #4ade80; 
+}
+
+.badge-bad {
+    background-color: #f8717130; 
+    color: #fca5a5; 
+}
+
+
+/* Individual Card Colors */
+
+/* 1. Card Blue (Expenditure) */
+.metric-card.card-blue { border-left: 5px solid #3b82f6; }
+.value-blue { color: #60a5fa; } 
+
+/* 2. Card Green (Households Worked) */
+.metric-card.card-green { border-left: 5px solid #10b981; }
+.value-green { color: #34d399; } 
+
+/* 3. Card Purple (Avg Days/HH) */
+.metric-card.card-purple { border-left: 5px solid #8b5cf6; }
+.value-purple { color: #a78bfa; } 
+
+/* 4. Card Red (Timely Payment) */
+.metric-card.card-red { border-left: 5px solid #ef4444; }
+.value-red { color: #f87171; } 
+
+/* 5. Card Yellow (100-Day Households) */
+.metric-card.card-yellow { border-left: 5px solid #f59e0b; }
+.value-yellow { color: #fcd34d; } 
+
+/* 6. Card Teal (Completed Works) */
+.metric-card.card-teal { border-left: 5px solid #14b8a6; }
+.value-teal { color: #2dd4bf; } 
+
+/* 7. Card Cyan (Wage Rate) */
+.metric-card.card-cyan { border-left: 5px solid #06b6d4; }
+.value-cyan { color: #22d3ee; } 
+
+/* 8. Card Lime (NRM Expenditure %) */
+.metric-card.card-lime { border-left: 5px solid #84cc16; }
+.value-lime { color: #a3e635; } 
+
+
+/* Chart Styles */
+.chart-section {
+    margin-top: 3rem;
+    padding: 1.5rem;
+    background-color: #1e293b; 
+    border-radius: 8px;
+    border: 1px solid #334155;
+}
+
+.chart-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #a5f3fc;
+    margin-bottom: 0.5rem;
+    border-bottom: 2px solid #334155;
+    padding-bottom: 0.5rem;
+}
+
+.chart-subtitle {
+    font-size: 0.95rem;
+    color: #94a3b8;
+    margin-bottom: 1.5rem;
+}
+
+.chart-container {
+    overflow-x: auto; 
+}
+
+/* D3 SVG element styling */
+svg text {
+    fill: #94a3b8; 
+    font-size: 10px;
+}
+
+svg .data-label {
+    fill: #e5e7eb !important; 
+    font-size: 12px !important;
+}
+
+svg .tick line {
+    stroke: #334155; 
+}
+
+svg .domain {
+    stroke: #475569; 
+}

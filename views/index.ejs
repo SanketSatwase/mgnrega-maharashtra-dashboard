@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGNREGA Performance Portal</title>
+    <link rel="stylesheet" href="/styles.css"> 
+</head>
+<body>
+    <div class="container">
+        <h1>महाराष्ट्र मनरेगा अहवाल 🇮🇳</h1>
+        <p class="subtitle">महात्मा गांधी राष्ट्रीय ग्रामीण रोजगार हमी योजनेची कामगिरी पाहण्यासाठी तुमचा जिल्हा निवडा.</p>
+
+        <form id="districtForm" action="/district" method="GET">
+            
+            <label for="fin_year">आर्थिक वर्ष (Financial Year):</label>
+            <select name="fin_year" id="fin_year">
+                <option value="">सर्व वर्षे (All Years)</option>
+                <% financialYears.forEach(function(year) { %>
+                    <option value="<%= year %>"><%= year %></option>
+                <% }); %>
+            </select>
+            
+            <label for="district_input">जिल्हा निवडा (Select District):</label>
+            <input 
+                list="district-list" 
+                name="district" 
+                id="district_input" 
+                placeholder="जिल्हा शोधा..." 
+                required
+                autocomplete="off"
+            >
+
+            <datalist id="district-list">
+                <% districtNames.forEach(function(district) { %>
+                    <option value="<%= district %>"></option>
+                <% }); %>
+            </datalist>
+            
+            <button type="submit" class="submit-button">अहवाल पहा (View Report)</button>
+        </form>
+    </div>
+</body>
+</html>

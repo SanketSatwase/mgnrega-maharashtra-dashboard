@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGNREGA Performance - <%= district %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <link rel="stylesheet" href="/performance_styles.css"> 
+    
+</head>
+<body>
+    <div class="page-container">
+        <header class="report-header">
+            <a href="/" class="back-link">&larr; जिल्हा निवड बदला (Change District Selection)</a>
+            <h1 class="header-title">
+                <%= district %> जिल्ह्याचा मनरेगा अहवाल 🇮🇳
+            </h1>
+            <p class="header-subtitle">
+                <span class="year-highlight"><%= financialYear %></span> या वर्षातील कामगिरीचा सारांश
+            </p>
+            <% if (!aggregatedData) { %>
+                <div class="error-message">
+                    <p class="font-bold">माहिती उपलब्ध नाही (Data Not Found)</p>
+                    <p>निवडलेल्या निकषांनुसार (जिल्हा आणि वर्ष) डेटाबेसमध्ये कोणताही अहवाल (खर्च ₹० पेक्षा जास्त) आढळला नाही. कृपया निवड बदलून पुन्हा प्रयत्न करा.</p>
+                </div>
+            <% } %>
+        </header>
+
+        <% if (aggregatedData) { %>
+
+            <% if (stateAggregatedData) { %>
+                <div class="comparison-banner">
+                <span class="banner-icon">📊</span>
+                    <p>
+                        <strong>तुलना:</strong> हा अहवाल <span class="year-highlight"><%= financialYear %></span> या वर्षातील
+                        <strong>संपूर्ण राज्याच्या सरासरीशी</strong> तुलना करून दाखवला आहे.
+                    </p>
+                    <span class="banner-icon">📈</span>
+                </div>
+            <% } else if (financialYear !== 'सर्व वर्षे (All Years)') { %>
+                <div class="comparison-banner comparison-banner-warning">
+                    <span class="banner-icon">⚠️</span>
+                    <p>
+                        <strong>टीप:</strong> या वर्षासाठी राज्याचा तुलनात्मक डेटा उपलब्ध नाही.
+                    </p>
+                </div>
+            <% } %>
+
+            <div class="metric-grid">
+
+                <div class="metric-card card-blue">
+                    <div class="label">एकूण खर्च (Total Expenditure)</div>
+                    <div class="value value-blue **whitespace-nowrap**">
+                        ₹ <%= aggregatedData.total_exp_crore %>
+                        <span class="unit">कोटी (Crore)</span>
+                    </div>
+                    <p class="description">या कालावधीत झालेला एकूण खर्च.</p>
+                </div>
+
+                <div class="metric-card card-green">
+                    <div class="label">रोजगार दिलेली कुटुंबे (HHs Worked)</div>
+                    <div class="value value-green">
+                        <%= aggregatedData.total_hhs_worked_lakh %>
+                        <span class="unit">लाख (Lakh)</span>
+                    </div>
+                    <p class="description">वर्षभरात काम केलेल्या कुटुंबांची संख्या.</p>
+                </div>
+
+                <div class="metric-card card-purple">
+                    <div class="label">सरासरी रोजगार दिवस (Avg. Days/HH)</div>
+                    <div class="value value-purple">
+                        <%= aggregatedData.avg_days_per_hh %> 
+                        <span class="unit">दिवस</span>
+                    </div>
+                    
+                    <% 
+                        const districtDays = parseFloat(aggregatedData.avg_days_per_hh);
+                        const stateDays = stateAggregatedData ? parseFloat(stateAggregatedData.avg_days_per_hh) : null;
+                    %>
+                    
+                    <% if (stateDays !== null) { %>
+                        <div class="comparison-badge <%= districtDays >= stateDays ? 'badge-good' : 'badge-bad' %>">
+                        <%= districtDays >= stateDays ? '↑ राज्यापेक्षा जास्त' : '↓ राज्यापेक्षा कमी' %>
+                            <span class="comparison-detail">
+                                राज्याची सरासरी: <%= stateDays.toFixed(1) %> दिवस
+                            </span>
+                        </div>
+                    <% } else { %>
+                        <div class="status-icon" style="color: <%= districtDays >= 40 ? '#4ade80' : '#f97316' %>">
+                        <%= districtDays >= 40 ? '👍 चांगले' : '⚠️ सुधारणा आवश्यक' %>
+                        </div>
+                    <% } %>
+                </div>
+
+                <div class="metric-card card-red">
+                    <div class="label">वेळेवर मजुरी (Timely Payment %)</div>
+                    <div class="value value-red">
+                        <%= aggregatedData.timely_payment_percent %> %
+                    </div>
+                    <p class="description">१५ दिवसांत मजुरी मिळालेल्यांचे प्रमाण (लक्ष्य: जास्त).</p>
+
+                    <% 
+                        const districtPayment = parseFloat(aggregatedData.timely_payment_percent);
+                        const statePayment = stateAggregatedData ? parseFloat(stateAggregatedData.timely_payment_percent) : null;
+                    %>
+
+                    <% if (statePayment !== null) { %>
+                        <div class="comparison-badge <%= districtPayment >= statePayment ? 'badge-good' : 'badge-bad' %>">
+                            <%= districtPayment >= statePayment ? '↑ राज्यापेक्षा चांगली' : '↓ राज्यापेक्षा कमी' %>
+                            <span class="comparison-detail">
+                                राज्याची सरासरी: <%= statePayment.toFixed(1) %> %
+                            </span>
+                        </div>
+                    <% } else { %>
+                        <div class="status-icon" style="color: <%= districtPayment >= 80 ? '#4ade80' : '#dc2626' %>">
+                        <%= districtPayment >= 80 ? '✅ चांगले' : '❌ सुधारणा आवश्यक' %>
+                        </div>
+                    <% } %>
+                </div>
+
+                <div class="metric-card card-yellow">
+                    <div class="label">१०० दिवस काम पूर्ण (100 Day HHs)</div>
+                    <div class="value value-yellow">
+                        <%= aggregatedData.hundred_day_hhs %>
+                        <span class="unit">कुटुंबे</span>
+                    </div>
+                    <p class="description">१०० दिवसांचे संपूर्ण काम पूर्ण केलेली कुटुंबे.</p>
+                </div>
+                
+                <div class="metric-card card-teal">
+                    <div class="label">पूर्ण झालेली कामे (Completed Works)</div>
+                    <div class="value value-teal">
+                        <%= aggregatedData.completed_works %>
+                    </div>
+                    <p class="description">या कालावधीत पूर्ण झालेल्या कामांची एकूण संख्या.</p>
+                </div>
+
+                <div class="metric-card card-cyan">
+                    <div class="label">सरासरी मजुरी दर (Avg. Wage Rate)</div>
+                    <div class="value value-cyan **whitespace-nowrap**">
+                        ₹ <%= aggregatedData.avg_wage_rate %>
+                        <span class="unit">प्रति दिवस</span>
+                    </div>
+                    <p class="description">जिल्ह्याचा सरासरी दैनिक मजुरी दर.</p>
+                </div>
+
+                <div class="metric-card card-lime">
+                    <div class="label">नैसर्गिक संसाधने (NRM Exp. %)</div>
+                    <div class="value value-lime">
+                        <%= aggregatedData.nrm_exp_percent %> %
+                    </div>
+                    <p class="description">खर्चाचा किती भाग जमीन, पाणी कामांवर झाला (लक्ष्य: ६०%).</p>
+
+                    <% 
+                        const districtNRM = parseFloat(aggregatedData.nrm_exp_percent);
+                        const stateNRM = stateAggregatedData ? parseFloat(stateAggregatedData.nrm_exp_percent) : null;
+                    %>
+                    
+                    <% if (stateNRM !== null) { %>
+                        <div class="comparison-badge <%= districtNRM >= stateNRM ? 'badge-good' : 'badge-bad' %>">
+                            <%= districtNRM >= stateNRM ? '↑ राज्यापेक्षा जास्त' : '↓ राज्यापेक्षा कमी' %>
+                            <span class="comparison-detail">
+                                राज्याची सरासरी: <%= stateNRM.toFixed(1) %> %
+                            </span>
+                        </div>
+                    <% } else { %>
+                        <span class="status-icon" style="color: <%= districtNRM >= 60 ? '#4ade80' : '#dc2626' %>">
+                            <%= districtNRM >= 60 ? '✅ लक्ष्य पूर्ण' : '❌ लक्ष्य अपूर्ण' %>
+                        </span>
+                    <% } %>
+                </div>
+    
+            </div>
+            
+            <% if (stateAggregatedData) { %>
+            <div id="comparison-chart" class="chart-section">
+                <h2 class="chart-title">राज्य तुलनेत जिल्ह्याची कामगिरी (District vs State Performance)</h2>
+                <p class="chart-subtitle">कुटुंबांना सरासरी किती दिवसांचे काम मिळाले?</p>
+                <div id="bar-chart-container" class="chart-container"></div>
+            </div>
+            <% } %>
+
+            <% if (historicalData.length > 1) { %>
+                <div class="chart-section">
+                    <h2 class="chart-title">रोजगाराचे ऐतिहासिक प्रदर्शन (Historical Employment Trend)</h2>
+                    <p class="chart-subtitle">प्रत्येक कुटुंबाला मिळालेल्या सरासरी कामाच्या दिवसांची वर्षावर आधारित प्रगती</p>
+                    <div id="days-trend-chart" class="chart-container"></div>
+                </div>
+
+                <div id="hhs-worked-chart" class="chart-section">
+                    <h2 class="chart-title">काम मिळालेले कुटुंब (Households Provided Work)</h2>
+                    <p class="chart-subtitle">गेल्या काही वर्षांत मनरेगा कामाचा लाभ घेणाऱ्या कुटुंबांची संख्या.</p>
+                    <div id="hhs-worked-chart-container" class="chart-container"></div>
+                </div>
+            <% } %>
+
+            <footer class="report-footer">
+                <p>हा अहवाल डेटाबेसमध्ये उपलब्ध असलेल्या <%= aggregatedData.total_months %> महिन्यांच्या माहितीवर आधारित आहे.</p>
+            </footer>
+        <% } %>
+    </div>
+
+    <script>
+        // Data passed from EJS to JavaScript
+        const historicalData = <%- JSON.stringify(historicalData) %>;
+        const stateAggregatedData = <%- JSON.stringify(stateAggregatedData || {}) %>;
+        
+        // --- Helper function for chart setup ---
+        function setupChart(containerSelector, options = {}) {
+            const defaultOptions = {
+                heightValue: 300,
+                bottomMargin: 80,
+                leftMargin: 60
+            };
+            const finalOptions = { ...defaultOptions, ...options };
+            
+            const container = d3.select(containerSelector);
+            if (container.empty()) return { svg: null, width: null, height: null, margin: null, container: null };
+            
+            container.html(""); // Clear previous chart on resize
+
+            const containerWidth = container.node().getBoundingClientRect().width;
+            const margin = { 
+                top: 20, 
+                right: 30, 
+                bottom: finalOptions.bottomMargin, 
+                left: finalOptions.leftMargin 
+            };
+            const width = containerWidth - margin.left - margin.right;
+            const height = finalOptions.heightValue - margin.top - margin.bottom;
+
+            const svg = container.append("svg")
+                .attr("width", width + margin.left + margin.right)
+                .attr("height", height + margin.top + margin.bottom)
+                .append("g")
+                .attr("transform", `translate(${margin.left},${margin.top})`);
+            
+            return { svg, width, height, margin, container };
+        }
+
+        // --- CHART A: AVG DAYS/HH TREND ---
+        function drawHistoricalChart(data) {
+            // Parse data for line chart
+            const parsedData = data.map(d => ({
+                fin_year: d.fin_year,
+                avg_days_per_hh: parseFloat(d.avg_days_per_hh)
+            }));
+            
+            const { svg, width, height, margin } = setupChart("#days-trend-chart", { heightValue: 300, bottomMargin: 80 });
+            if (!svg) return;
+
+            // Scales
+            const x = d3.scaleBand()
+                .domain(parsedData.map(d => d.fin_year))
+                .range([0, width])
+                .padding(0.7);
+            
+            const y = d3.scaleLinear()
+                .domain([0, d3.max(parsedData, d => d.avg_days_per_hh) + 10]) 
+                .range([height, 0]);
+
+            // Axes
+            svg.append("g")
+                .attr("transform", `translate(0,${height})`)
+                .call(d3.axisBottom(x))
+                .selectAll("text")
+                    .attr("transform", "translate(-10,0)rotate(-45)")
+                    .style("text-anchor", "end");
+            
+            svg.append("g")
+                .call(d3.axisLeft(y).ticks(5));
+            
+            // Y-axis Label
+            svg.append("text")
+                .attr("transform", "rotate(-90)")
+                .attr("y", 0 - margin.left)
+                .attr("x", 0 - (height / 2))
+                .attr("dy", "1em")
+                .style("text-anchor", "middle")
+                .style("fill", "#a5f3fc") 
+                .style("font-size", "14px")
+                .text("सरासरी दिवस (Avg. Days)");
+
+            // Line Generator
+            const line = d3.line()
+                .x(d => x(d.fin_year) + x.bandwidth() / 2) // Center the line
+                .y(d => y(d.avg_days_per_hh));
+            
+            // Draw Line
+            svg.append("path")
+                .datum(parsedData)
+                .attr("fill", "none")
+                .attr("stroke", "#4ade80") // Bright Green line
+                .attr("stroke-width", 3)
+                .attr("d", line);
+
+            // Draw Points and Labels
+            svg.selectAll("dot")
+                .data(parsedData)
+                .enter().append("circle")
+                .attr("cx", d => x(d.fin_year) + x.bandwidth() / 2)
+                .attr("cy", d => y(d.avg_days_per_hh))
+                .attr("r", 6)
+                .style("fill", "#a5f3fc") // Light Cyan points
+                .attr("stroke", "#0f172a") 
+                .attr("stroke-width", 2);
+
+            // Add Text Labels
+            svg.selectAll(".label")
+                .data(parsedData)
+                .enter().append("text")
+                .attr("class", "data-label")
+                .attr("x", d => x(d.fin_year) + x.bandwidth() / 2)
+                .attr("y", d => y(d.avg_days_per_hh) - 10)
+                .attr("text-anchor", "middle")
+                .style("font-size", "12px")
+                .style("font-weight", "700")
+                .style("fill", "#e5e7eb")
+                .text(d => d.avg_days_per_hh);
+        }
+
+        // --- CHART B: DISTRICT VS STATE COMPARISON CHART ---
+        function drawBarChart() {
+            if (!stateAggregatedData || !stateAggregatedData.avg_days_per_hh) return;
+
+            const districtAvgDays = parseFloat(<%= aggregatedData.avg_days_per_hh %>);
+            const stateAvgDays = parseFloat(stateAggregatedData.avg_days_per_hh);
+        
+            const comparisonData = [
+                { name: "तुमचा जिल्हा (Your District)", value: districtAvgDays },
+                { name: "राज्य सरासरी (State Average)", value: stateAvgDays }
+            ];
+
+            // Increased leftMargin for category labels
+            const { svg, width, height } = setupChart("#bar-chart-container", { heightValue: 150, bottomMargin: 40, leftMargin: 230 });
+            if (!svg) return;
+
+            // X and Y scales
+            const x = d3.scaleLinear()
+                .domain([0, d3.max(comparisonData, d => d.value) * 1.2])
+                .range([0, width]);
+
+            const y = d3.scaleBand()
+                .range([0, height])
+                .domain(comparisonData.map(d => d.name))
+                .padding(0.6);
+
+            // Draw Bars
+            svg.selectAll(".bar")
+                .data(comparisonData)
+                .enter().append("rect")
+                .attr("class", "bar")
+                .attr("x", 0)
+                .attr("y", d => y(d.name))
+                .attr("height", y.bandwidth())
+                .attr("width", d => x(d.value))
+                .attr("fill", (d, i) => i === 0 ? "#67e8f9" : "#a5f3fc");
+
+            // Axis Labels (Category Names)
+            svg.selectAll(".y-label")
+                .data(comparisonData)
+                .enter().append("text")
+                .attr("class", "y-label")
+                .attr("x", -230 + 15) // Position outside left margin
+                .attr("y", d => y(d.name) + y.bandwidth() / 2)
+                .attr("dy", "0.35em")
+                .attr("text-anchor", "start")
+                .style("font-size", "14px")
+                .style("font-weight", "600")
+                .style("fill", "#e5e7eb")
+                .text(d => d.name);
+
+            // Bar Value Labels
+            svg.selectAll(".value-label")
+                .data(comparisonData)
+                .enter().append("text")
+                .attr("class", "value-label")
+                .attr("x", d => x(d.value) + 5)
+                .attr("y", d => y(d.name) + y.bandwidth() / 2)
+                .attr("dy", "0.35em")
+                .style("font-size", "14px")
+                .style("font-weight", "700")
+                .style("fill", "#e5e7eb")
+                .text(d => d.value.toFixed(1) + " दिवस");
+        }
+
+
+        // --- CHART C: HHS WORKED TREND ---
+        function drawHhsWorkedChart(data) {
+            // Parse data: total_hhs_worked is already available
+            const parsedData = data.map(d => ({
+                fin_year: d.fin_year,
+                total_households_worked: parseInt(d.total_hhs_worked)
+            }));
+            
+            const { svg, width, height, margin } = setupChart("#hhs-worked-chart-container", { heightValue: 300, bottomMargin: 80 });
+            if (!svg) return;
+        
+            // Scales
+            const x = d3.scaleBand()
+                .range([0, width])
+                .domain(parsedData.map(d => d.fin_year))
+                .padding(0.7);
+
+            const yMax = d3.max(parsedData, d => d.total_households_worked);
+            const y = d3.scaleLinear()
+                .domain([0, yMax * 1.1])
+                .range([height, 0]);
+
+            // Line generator
+            const line = d3.line()
+                .x(d => x(d.fin_year) + x.bandwidth() / 2)
+                .y(d => y(d.total_households_worked));
+
+            // Draw line path
+            svg.append("path")
+                .datum(parsedData)
+                .attr("fill", "none")
+                .attr("stroke", "#facc15") // Bright Yellow line
+                .attr("stroke-width", 4)
+                .attr("d", line);
+
+            // X-axis (Years)
+            svg.append("g")
+                .attr("transform", `translate(0,${height})`)
+                .call(d3.axisBottom(x))
+                .selectAll("text")
+                    .attr("transform", "translate(-10,0)rotate(-45)")
+                    .style("text-anchor", "end");
+            
+            // Y-axis (Households in K, format: '10K')
+            svg.append("g")
+                .call(d3.axisLeft(y).ticks(5).tickFormat(d => (d / 1000).toFixed(0) + 'K'));
+            
+            // Y-axis Label
+            svg.append("text")
+                .attr("transform", "rotate(-90)")
+                .attr("y", 0 - margin.left)
+                .attr("x", 0 - (height / 2))
+                .attr("dy", "1em")
+                .style("text-anchor", "middle")
+                .style("fill", "#fcd34d") 
+                .style("font-size", "14px")
+                .text("काम मिळालेली कुटुंबे (HHs Worked)");
+
+            // Add Points
+            svg.selectAll("dot")
+                .data(parsedData)
+                .enter().append("circle")
+                .attr("cx", d => x(d.fin_year) + x.bandwidth() / 2)
+                .attr("cy", d => y(d.total_households_worked))
+                .attr("r", 6)
+                .style("fill", "#fcd34d") 
+                .attr("stroke", "#0f172a") 
+                .attr("stroke-width", 2);
+
+            // Add Text Labels (show count in THOUSANDS: '12.5K')
+            svg.selectAll(".hhs-label")
+                .data(parsedData)
+                .enter().append("text")
+                .attr("class", "data-label")
+                .attr("x", d => x(d.fin_year) + x.bandwidth() / 2)
+                .attr("y", d => y(d.total_households_worked) - 10)
+                .attr("text-anchor", "middle")
+                .style("font-size", "12px")
+                .style("font-weight", "700")
+                .style("fill", "#e5e7eb")
+                .text(d => (d.total_households_worked / 1000).toFixed(1) + 'K'); 
+        }
+
+        // --- Initial Draw and Resize Listeners ---
+        
+        // Draw historical charts if there's data for comparison (>1 year)
+        if (historicalData && historicalData.length > 1) {
+            drawHistoricalChart(historicalData);
+            drawHhsWorkedChart(historicalData);
+        }
+
+        // Draw comparison chart if state data is available
+        if (stateAggregatedData && stateAggregatedData.avg_days_per_hh) {
+            drawBarChart();
+        }
+            
+        // Debounced Resize function to redraw charts
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (historicalData && historicalData.length > 1) {
+                    drawHistoricalChart(historicalData); 
+                    drawHhsWorkedChart(historicalData);
+                }
+                if (stateAggregatedData && stateAggregatedData.avg_days_per_hh) {
+                    drawBarChart();
+                }
+            }, 150);
+        });
+
+    </script>
+</body>
+</html>
